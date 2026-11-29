@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البلوكتشين والعملات المشفرة في الحكومات · Blockchain & crypto in government</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>:root{--font-anthropic-sans:'Noto Sans Arabic','Segoe UI',system-ui,sans-serif;--font-anthropic-serif:'Noto Naskh Arabic',Georgia,serif;
+--color-fg:#1d1d1f;--color-fg-muted:#6b6b70;--color-bg:#fff;--color-panel:#fafaf8;--color-border-line:#e4e2dc;--color-ok:#1f9d55;--color-warn:#c27c0e;--color-bad:#c0392b;
+--cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:34px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:16px;--cds-gap-lg:24px;--cds-gap-xl:32px;--cds-pad-sm:8px;--cds-pad-lg:20px;--cds-radius:10px;
+--cds-chart-grid:#ecebe7;--cds-chart-axis:#c9c7c0;--cds-chart-muted:#9a9890;--cds-text-secondary:#6b6b70;--cds-surface-popover:#fff;--cds-border:#e4e2dc;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ececec;--color-fg-muted:#a3a3a8;--color-bg:#1b1b1d;--color-panel:#232326;--color-border-line:#36363a;--cds-chart-grid:#2e2e32;--cds-chart-axis:#55555a;--cds-chart-muted:#6e6e74;--cds-text-secondary:#a3a3a8;--cds-surface-popover:#2a2a2e;--cds-border:#3a3a3f}}
+body{margin:0;background:var(--color-bg)}.wrap{max-width:1200px;margin:0 auto;padding:32px 20px}
+.foot{margin-top:24px;font-size:13px;color:var(--color-fg-muted)}.dash-skeleton{opacity:.4}
+.dash-select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:10px;background-color:var(--color-bg);color:var(--color-fg)}
+
+.bc{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl);direction:rtl}
+.bc.l-fr,.bc.l-en{direction:ltr}
+.bc.l-ar [data-l]:not([data-l='ar']),.bc.l-fr [data-l]:not([data-l='fr']),.bc.l-en [data-l]:not([data-l='en']){display:none}
+.bc .top{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:flex-start;justify-content:space-between}
+.bc h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.bc h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.bc .langs{display:flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.bc .langs button{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.bc .langs button[aria-pressed='true']{background:var(--color-fg);color:var(--color-bg)}
+.bc .lead{font-size:var(--cds-font-size-body);margin:var(--cds-gap-sm) 0 0;line-height:1.8;max-width:900px}
+.bc .lead b,.bc .num{font-variant-numeric:tabular-nums}
+.bc .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0 0 var(--cds-gap-md)}
+.bc .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--cds-gap-md)}
+.bc .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.bc .kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);min-height:2.6em}
+.bc .kv{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2;margin:var(--cds-gap-xs) 0}
+.bc .kn{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.bc .kn b{font-weight:var(--cds-font-weight-medium);color:var(--color-fg)}
+.bc .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.bc .chart{position:relative;min-height:180px}
+.bc .legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.bc .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.bc .barrow{margin-bottom:var(--cds-gap-md)}
+.bc .barlab{display:flex;justify-content:space-between;font-size:var(--cds-font-size-caption);margin-bottom:4px}
+.bc .barlab span:last-child{color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.bc .bar{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--cds-chart-grid)}
+.bc .seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:var(--cds-font-size-caption);color:#fff;font-variant-numeric:tabular-nums;min-width:0}
+.bc .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);max-width:240px;z-index:5;line-height:1.6}
+.bc .tip .t2{color:var(--cds-text-secondary)}
+.bc svg text{font-family:var(--font-anthropic-sans)}
+.bc .axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.bc .axis line,.bc .axis path{stroke:var(--cds-chart-axis)}
+.bc .filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-sm)}
+.bc .search{border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);padding:6px 10px;font:inherit;font-size:var(--cds-font-size-caption);min-width:160px}
+.bc .count{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-inline-start:auto}
+.bc .tw{overflow-x:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.bc table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.bc th,.bc td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.bc th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);background:var(--color-panel);white-space:nowrap}
+.bc td.num{white-space:nowrap}
+.bc td.det{min-width:280px;line-height:1.7}
+.bc .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--cds-font-size-caption);white-space:nowrap;border:1px solid currentColor}
+.bc .p-active{color:var(--color-ok)}.bc .p-planned{color:var(--color-warn)}.bc .p-repealed{color:var(--color-fg-muted)}.bc .p-banned{color:var(--color-bad)}.bc .p-none{color:var(--color-fg-muted);border-style:dashed}
+.bc .mx td{min-width:150px}
+.bc .mx th.cty{font-size:var(--cds-font-size-body);color:var(--color-fg)}
+.bc .cell{display:flex;flex-direction:column;gap:6px}
+.bc .cell div{line-height:1.5}
+.bc .cell small{color:var(--color-fg-muted);display:block}
+.bc a{color:inherit}
+.bc details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.8}
+.bc details summary{cursor:pointer;color:var(--color-fg)}
+.bc .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style></head><body><div class="wrap">
+
+
+<div class='bc l-ar' lang='ar' id='bc-root'>
+  <header id='top'>
+    <div class='top'>
+      <h1><span data-l='ar' lang='ar'>البلوكتشين والعملات المشفرة في الحكومات</span><span data-l='fr' lang='fr'>Blockchain et cryptomonnaies dans les États</span><span data-l='en' lang='en'>Blockchain and crypto in government</span></h1>
+      <div class='langs' role='group' aria-label='Language'>
+        <button type='button' data-lang='ar' aria-pressed='true'>العربية</button>
+        <button type='button' data-lang='fr' aria-pressed='false'>Français</button>
+        <button type='button' data-lang='en' aria-pressed='false'>English</button>
+      </div>
+    </div>
+    <p class='lead' data-l='ar' data-read lang='ar'><b data-draw='n_legal_active' data-source='kpis' data-field='legal_active' data-row='0'>—</b> دولة تعتمد عملة مشفرة رسمية سارية اليوم، بعد أن تراجعت <b data-draw='n_legal_repealed' data-source='kpis' data-field='legal_repealed' data-row='0'>—</b> دول عن تجربتها. وتقبل <b data-draw='n_tax_active' data-source='kpis' data-field='tax_active' data-row='0'>—</b> جهات حكومية الضرائب أو الرسوم بالعملات المشفرة عبر وسيط يحوّلها إلى العملة المحلية، وتحتفظ <b data-draw='n_reserve_active' data-source='kpis' data-field='reserve_active' data-row='0'>—</b> جهات باحتياطي منها، وتستخدم <b data-draw='n_chain_active' data-source='kpis' data-field='chain_active' data-row='0'>—</b> جهة البلوكتشين في أجهزتها الرسمية.</p>
+    <p class='lead' data-l='fr' data-read lang='fr'><b data-draw='n_legal_active' data-source='kpis' data-field='legal_active' data-row='0'>—</b> pays ont aujourd'hui une cryptomonnaie à cours légal, après que <b data-draw='n_legal_repealed' data-source='kpis' data-field='legal_repealed' data-row='0'>—</b> pays ont renoncé à l'expérience. <b data-draw='n_tax_active' data-source='kpis' data-field='tax_active' data-row='0'>—</b> administrations acceptent impôts ou frais en cryptos via un intermédiaire qui convertit en monnaie locale, <b data-draw='n_reserve_active' data-source='kpis' data-field='reserve_active' data-row='0'>—</b> détiennent une réserve, et <b data-draw='n_chain_active' data-source='kpis' data-field='chain_active' data-row='0'>—</b> utilisent la blockchain dans leurs services officiels.</p>
+    <p class='lead' data-l='en' data-read lang='en'><b data-draw='n_legal_active' data-source='kpis' data-field='legal_active' data-row='0'>—</b> countries have a cryptocurrency as legal tender today, after <b data-draw='n_legal_repealed' data-source='kpis' data-field='legal_repealed' data-row='0'>—</b> countries reversed course. <b data-draw='n_tax_active' data-source='kpis' data-field='tax_active' data-row='0'>—</b> government bodies accept taxes or fees in crypto through an intermediary that converts to local currency, <b data-draw='n_reserve_active' data-source='kpis' data-field='reserve_active' data-row='0'>—</b> hold a crypto reserve, and <b data-draw='n_chain_active' data-source='kpis' data-field='chain_active' data-row='0'>—</b> use blockchain in official systems.</p>
+  </header>
+
+  <section class='kpis' id='kpis'>
+    <div class='card' id='card-legal'>
+      <div class='kl'><span data-l='ar'>عملة مشفرة رسمية سارية</span><span data-l='fr'>Crypto à cours légal en vigueur</span><span data-l='en'>Crypto legal tender in force</span></div>
+      <div class='kv' data-draw='n_legal_active' data-source='kpis' data-field='legal_active' data-row='0'>—</div>
+      <div class='kn'><span data-l='ar'>أُلغيت في</span><span data-l='fr'>Abrogée dans</span><span data-l='en'>Repealed in</span> <b data-draw='n_legal_repealed' data-source='kpis' data-field='legal_repealed' data-row='0'>—</b></div>
+    </div>
+    <div class='card' id='card-tax'>
+      <div class='kl'><span data-l='ar'>جهات تقبل الضرائب والرسوم بالعملات المشفرة</span><span data-l='fr'>Administrations acceptant impôts et frais en crypto</span><span data-l='en'>Bodies accepting taxes or fees in crypto</span></div>
+      <div class='kv' data-draw='n_tax_active' data-source='kpis' data-field='tax_active' data-row='0'>—</div>
+      <div class='kn'><span data-l='ar'>قيد التخطيط:</span><span data-l='fr'>En projet :</span><span data-l='en'>Planned:</span> <b data-draw='n_tax_planned' data-source='kpis' data-field='tax_planned' data-row='0'>—</b></div>
+    </div>
+    <div class='card' id='card-reserve'>
+      <div class='kl'><span data-l='ar'>احتياطيات حكومية من العملات المشفرة</span><span data-l='fr'>Réserves publiques de cryptos</span><span data-l='en'>Government crypto reserves</span></div>
+      <div class='kv' data-draw='n_reserve_active' data-source='kpis' data-field='reserve_active' data-row='0'>—</div>
+      <div class='kn'><span data-l='ar'>بقوانين دون شراء:</span><span data-l='fr'>Votées sans achat :</span><span data-l='en'>Enacted, not funded:</span> <b data-draw='n_reserve_planned' data-source='kpis' data-field='reserve_planned' data-row='0'>—</b></div>
+    </div>
+    <div class='card' id='card-chain'>
+      <div class='kl'><span data-l='ar'>بلوكتشين في الأجهزة الحكومية</span><span data-l='fr'>Blockchain dans les administrations</span><span data-l='en'>Blockchain in government systems</span></div>
+      <div class='kv' data-draw='n_chain_active' data-source='kpis' data-field='chain_active' data-row='0'>—</div>
+      <div class='kn'><span data-l='ar'>عدد الدول:</span><span data-l='fr'>Pays :</span><span data-l='en'>Countries:</span> <b data-draw='n_chain_countries' data-source='kpis' data-field='chain_countries' data-row='0'>—</b></div>
+    </div>
+    <div class='card' id='card-total'>
+      <div class='kl'><span data-l='ar'>الدول والكيانات المرصودة</span><span data-l='fr'>Pays et entités suivis</span><span data-l='en'>Countries and entities tracked</span></div>
+      <div class='kv' data-draw='n_countries' data-source='kpis' data-field='countries' data-row='0'>—</div>
+      <div class='kn'><span data-l='ar'>عدد الحالات:</span><span data-l='fr'>Cas :</span><span data-l='en'>Cases:</span> <b data-draw='n_rows' data-source='kpis' data-field='rows' data-row='0'>—</b></div>
+    </div>
+  </section>
+
+  <section class='card' id='focus'>
+    <h2><span data-l='ar'>المغرب وفرنسا والولايات المتحدة في كل فئة</span><span data-l='fr'>Maroc, France et États-Unis dans chaque catégorie</span><span data-l='en'>Morocco, France and the United States in each category</span></h2>
+    <p class='sub'><span data-l='ar'>وضع كل دولة اليوم، مع الجهة المعنية حين تكون ولاية أو هيئة بعينها</span><span data-l='fr'>Situation actuelle de chaque pays, avec l'entité concernée quand il s'agit d'un État fédéré ou d'un organisme</span><span data-l='en'>Each country's current status, naming the body when it is a state or agency</span></p>
+    <div class='tw'><table class='mx' data-source='j'><tbody data-draw='matrix'></tbody></table></div>
+  </section>
+
+  <section class='grid2'>
+    <div class='card' id='by-category'>
+      <h2><span data-l='ar'>الحالة حسب الفئة</span><span data-l='fr'>Statut par catégorie</span><span data-l='en'>Status by category</span></h2>
+      <p class='sub'><span data-l='ar'>عدد الحالات في كل فئة، مقسّمة حسب حالتها اليوم</span><span data-l='fr'>Nombre de cas par catégorie, selon leur statut actuel</span><span data-l='en'>Number of cases per category, split by current status</span></p>
+      <div class='legend' data-draw='st_legend'></div>
+      <div class='chart' data-draw='bars' data-source='by_cat'></div>
+    </div>
+    <div class='card' id='timeline'>
+      <h2><span data-l='ar'>متى بدأ كل اعتماد</span><span data-l='fr'>Date de lancement</span><span data-l='en'>When each one started</span></h2>
+      <p class='sub'><span data-l='ar'>سنة البدء للحالات معروفة التاريخ؛ مرّر المؤشر على النقطة لتعرف الجهة</span><span data-l='fr'>Année de début des cas datés ; survolez un point pour voir l'entité</span><span data-l='en'>Start year for dated cases; hover a dot to see who</span></p>
+      <div class='legend' data-draw='cat_legend'></div>
+      <div class='chart' data-draw='tl' data-source='j'></div>
+    </div>
+  </section>
+
+  <section id='list'>
+    <h2><span data-l='ar'>كل الحالات</span><span data-l='fr'>Tous les cas</span><span data-l='en'>All cases</span></h2>
+    <div class='filters'>
+      <select class='dash-select' id='f-cat' data-draw='f_cat' aria-label='Category'></select>
+      <select class='dash-select' id='f-st' data-draw='f_st' aria-label='Status'></select>
+      <select class='dash-select' id='f-cty' data-draw='f_cty' aria-label='Country'></select>
+      <label for='f-q' class='sub' style='margin:0'><span data-l='ar'>بحث</span><span data-l='fr'>Recherche</span><span data-l='en'>Search</span></label>
+      <input class='search' id='f-q' type='search' aria-label='Search'>
+      <span class='count' data-draw='count' data-source='j'></span>
+    </div>
+    <div class='tw'>
+      <table data-source='j' data-row-key='id'>
+        <thead><tr>
+          <th data-field='jurisdiction_ar'><span data-l='ar'>الجهة</span><span data-l='fr'>Entité</span><span data-l='en'>Body</span></th>
+          <th data-field='country_ar'><span data-l='ar'>الدولة</span><span data-l='fr'>Pays</span><span data-l='en'>Country</span></th>
+          <th data-field='category'><span data-l='ar'>الفئة</span><span data-l='fr'>Catégorie</span><span data-l='en'>Category</span></th>
+          <th data-field='status'><span data-l='ar'>الحالة</span><span data-l='fr'>Statut</span><span data-l='en'>Status</span></th>
+          <th data-field='year_start'><span data-l='ar'>من</span><span data-l='fr'>Début</span><span data-l='en'>From</span></th>
+          <th data-field='year_end'><span data-l='ar'>إلى</span><span data-l='fr'>Fin</span><span data-l='en'>To</span></th>
+          <th data-field='domain_ar'><span data-l='ar'>المجال</span><span data-l='fr'>Domaine</span><span data-l='en'>Area</span></th>
+          <th data-field='detail_ar'><span data-l='ar'>التفاصيل</span><span data-l='fr'>Détails</span><span data-l='en'>Details</span></th>
+          <th data-field='source_url'><span data-l='ar'>المصدر</span><span data-l='fr'>Source</span><span data-l='en'>Source</span></th>
+        </tr></thead>
+        <tbody data-draw='rows'></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id='notes'>
+    <summary><span data-l='ar'>تعريفات وملاحظات</span><span data-l='fr'>Définitions et notes</span><span data-l='en'>Definitions and notes</span></summary>
+    <p data-l='ar' data-read lang='ar'><b>عملة رسمية:</b> عملة يلزم القانون الدائنين بقبولها. <b>دفع الضرائب والرسوم:</b> جهة حكومية تقبل السداد بالعملات المشفرة، غالباً عبر وسيط مرخّص يحوّل المبلغ فوراً إلى العملة المحلية. <b>احتياطي:</b> عملات مشفرة تحتفظ بها جهة حكومية كأصل. <b>بلوكتشين حكومي:</b> استخدام السجلات الموزعة في أنظمة رسمية كالضرائب والعقارات والهوية. <b>الإطار القانوني والضريبي:</b> القوانين التي تنظّم الأصول المشفرة أو تفرض الضريبة عليها. «غير معتمد» يعني أن الدولة لم تعتمد هذا الشكل، و«محظور» أنها منعته. وُضعت حالات المغرب وفرنسا والولايات المتحدة في كل فئة حتى عند عدم الاعتماد.</p>
+    <p data-l='fr' data-read lang='fr'><b>Cours légal :</b> monnaie que la loi oblige les créanciers à accepter. <b>Paiement des impôts et frais :</b> administration acceptant les cryptos, le plus souvent via un intermédiaire agréé qui convertit aussitôt en monnaie locale. <b>Réserve :</b> cryptos détenues comme actif par une entité publique. <b>Blockchain publique :</b> registres distribués dans des systèmes officiels (fiscalité, foncier, identité). <b>Cadre légal et fiscal :</b> lois encadrant ou taxant les cryptoactifs. « Non adopté » signifie que le pays n'a pas adopté cette forme, « Interdit » qu'il l'a proscrite. Le Maroc, la France et les États-Unis figurent dans chaque catégorie, même sans adoption.</p>
+    <p data-l='en' data-read lang='en'><b>Legal tender:</b> money creditors must accept by law. <b>Tax and fee payments:</b> a government body accepting crypto, usually through a licensed intermediary that converts to local currency at once. <b>Reserve:</b> crypto held as an asset by a government body. <b>Government blockchain:</b> distributed ledgers in official systems such as tax, land and identity. <b>Legal and tax framework:</b> laws that regulate or tax crypto-assets. “Not adopted” means the country has not adopted that form; “Banned” means it prohibits it. Morocco, France and the United States appear in every category, even where nothing is adopted.</p>
+  </details>
+</div>
+
+
+<p class="foot">Last data review · آخر مراجعة · Dernière mise à jour : 2026-11-29 · <a href="data.json">data.json</a></p>
+</div>
+<script>(function(){
+  var DATA={j:[{"id": "r01", "category": "legal", "status": "repealed", "scope": "national", "year_start": 2021, "year_end": 2025, "country_ar": "السلفادور", "country_fr": "Salvador", "country_en": "El Salvador", "jurisdiction_ar": "السلفادور", "jurisdiction_fr": "Salvador", "jurisdiction_en": "El Salvador", "domain_ar": "عملة قانونية", "domain_fr": "Monnaie légale", "domain_en": "Legal tender", "detail_ar": "أول دولة تعتمد البيتكوين عملة قانونية (7 سبتمبر 2021)، وألغت الإلزام في 2025 ضمن اتفاقها مع صندوق النقد الدولي.", "detail_fr": "Premier pays à faire du bitcoin une monnaie légale (7 septembre 2021) ; obligation d'acceptation supprimée en 2025 dans le cadre de l'accord avec le FMI.", "detail_en": "First country to make bitcoin legal tender (7 Sept 2021); mandatory acceptance repealed in 2025 under its IMF deal.", "source_url": "https://www.mappr.co/?p=6615", "focus": false}, {"id": "r02", "category": "legal", "status": "repealed", "scope": "national", "year_start": 2022, "year_end": 2023, "country_ar": "جمهورية أفريقيا الوسطى", "country_fr": "République centrafricaine", "country_en": "Central African Republic", "jurisdiction_ar": "جمهورية أفريقيا الوسطى", "jurisdiction_fr": "République centrafricaine", "jurisdiction_en": "Central African Republic", "domain_ar": "عملة قانونية", "domain_fr": "Monnaie légale", "domain_en": "Legal tender", "detail_ar": "اعتمدت البيتكوين عملة قانونية في أبريل 2022 ثم ألغت القانون في مارس 2023.", "detail_fr": "A adopté le bitcoin comme monnaie légale en avril 2022, puis a abrogé la loi en mars 2023.", "detail_en": "Adopted bitcoin as legal tender in April 2022 and repealed the law in March 2023.", "source_url": "https://www.mappr.co/?p=6615", "focus": false}, {"id": "r03", "category": "legal", "status": "repealed", "scope": "national", "year_start": 2018, "year_end": 2024, "country_ar": "فنزويلا", "country_fr": "Venezuela", "country_en": "Venezuela", "jurisdiction_ar": "فنزويلا", "jurisdiction_fr": "Venezuela", "jurisdiction_en": "Venezuela", "domain_ar": "عملة مشفرة حكومية", "domain_fr": "Cryptomonnaie d'État", "domain_en": "State cryptocurrency", "detail_ar": "أطلقت عملة «بترو» الحكومية، ولقيت تشككاً واستخداماً محدوداً، ثم أوقفت.", "detail_fr": "A lancé le « Petro », cryptomonnaie d'État accueillie avec scepticisme et peu utilisée, puis abandonnée.", "detail_en": "Launched the state-issued « Petro », met with skepticism and little use, later discontinued.", "source_url": "https://mena.entrepreneur.com/technology/transforming-governance-for-the-digital-era-how/456888", "focus": false}, {"id": "r04", "category": "legal", "status": "banned", "scope": "national", "year_start": 2017, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "المغرب", "jurisdiction_fr": "Maroc", "jurisdiction_en": "Morocco", "domain_ar": "حظر المعاملات", "domain_fr": "Interdiction des transactions", "domain_en": "Transaction ban", "detail_ar": "بيان مشترك في نوفمبر 2017 (وزارة المالية وبنك المغرب ومكتب الصرف) اعتبر معاملات العملات المشفرة غير قانونية، وأعيد تأكيده في أبريل 2022. ومشروع القانون 42-25 يستثني العملات المشفرة من صفة وسيلة الدفع.", "detail_fr": "Déclaration conjointe de novembre 2017 (ministère des Finances, Bank Al-Maghrib, Office des changes) jugeant illégales les transactions en cryptomonnaies, réitérée en avril 2022. Le projet de loi 42-25 exclut les cryptos du statut de moyen de paiement.", "detail_en": "A November 2017 joint statement (Finance Ministry, Bank Al-Maghrib, Office des Changes) declared crypto transactions illegal, reaffirmed in April 2022. Draft Law 42-25 still excludes crypto as a means of payment.", "source_url": "https://www.moroccoworldnews.com/2025/09/260521/inside-moroccos-crypto-paradox-the-bitcoin-remains-prohibited-yet-growing/", "focus": true}, {"id": "r05", "category": "legal", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "فرنسا", "country_fr": "France", "country_en": "France", "jurisdiction_ar": "فرنسا", "jurisdiction_fr": "France", "jurisdiction_en": "France", "domain_ar": "عملة قانونية", "domain_fr": "Monnaie légale", "domain_en": "Legal tender", "detail_ar": "العملات المشفرة مشروعة كأصول ومنظمة بلائحة MiCA الأوروبية، لكنها ليست عملة قانونية؛ العملة الرسمية هي اليورو.", "detail_fr": "Les cryptoactifs sont légaux et encadrés par le règlement européen MiCA, mais ne sont pas une monnaie légale ; la monnaie officielle reste l'euro.", "detail_en": "Crypto-assets are legal and regulated under the EU's MiCA, but are not legal tender; the official currency is the euro.", "source_url": "https://blofin.com/academy/education/is-bitcoin-legal", "focus": true}, {"id": "r06", "category": "legal", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "الولايات المتحدة", "jurisdiction_fr": "États-Unis", "jurisdiction_en": "United States", "domain_ar": "عملة قانونية", "domain_fr": "Monnaie légale", "domain_en": "Legal tender", "detail_ar": "البيتكوين مشروع ومنظم، وتعامله لجنة تداول السلع كسلعة، لكنه ليس عملة قانونية؛ العملة الرسمية هي الدولار.", "detail_fr": "Le bitcoin est légal et réglementé (traité comme une matière première par la CFTC), mais n'a pas cours légal ; la monnaie officielle reste le dollar.", "detail_en": "Bitcoin is legal and regulated (treated as a commodity by the CFTC) but is not legal tender; the official currency is the dollar.", "source_url": "https://help.blockstream.com/education/fundamentals/bitcoin-questions/is-bitcoin-legal", "focus": true}, {"id": "r07", "category": "tax", "status": "active", "scope": "local", "year_start": 2025, "year_end": null, "country_ar": "الإمارات", "country_fr": "Émirats arabes unis", "country_en": "United Arab Emirates", "jurisdiction_ar": "إمارة دبي", "jurisdiction_fr": "Émirat de Dubaï", "jurisdiction_en": "Emirate of Dubai", "domain_ar": "رسوم وضرائب حكومية", "domain_fr": "Frais et taxes publics", "domain_en": "Government fees and taxes", "detail_ar": "دائرة المالية في دبي تقبل الرسوم الحكومية بالعملات المشفرة عبر Crypto.com، وتحوّلها إلى دراهم قبل إيداعها.", "detail_fr": "Le département des Finances de Dubaï accepte les frais publics en cryptos via Crypto.com, convertis en dirhams avant versement.", "detail_en": "Dubai's Department of Finance accepts government fees in crypto via Crypto.com, converted to dirhams before deposit.", "source_url": "https://www.mediaoffice.ae/en/news/2025/may/12-05/dubai-finance-signs-mou-with-cryptocom", "focus": false}, {"id": "r08", "category": "tax", "status": "active", "scope": "local", "year_start": 2021, "year_end": null, "country_ar": "سويسرا", "country_fr": "Suisse", "country_en": "Switzerland", "jurisdiction_ar": "كانتون تسوغ", "jurisdiction_fr": "Canton de Zoug", "jurisdiction_en": "Canton of Zug", "domain_ar": "ضرائب الأفراد والشركات", "domain_fr": "Impôts des particuliers et entreprises", "domain_en": "Personal and corporate taxes", "detail_ar": "منذ فبراير 2021 تُدفع الفواتير الضريبية بالبيتكوين والإيثر حتى 1.5 مليون فرنك، وتُحوَّل إلى الخزينة بالفرنك.", "detail_fr": "Depuis février 2021, les impôts peuvent être payés en bitcoin et ether jusqu'à 1,5 million CHF, versés au canton en francs.", "detail_en": "Since February 2021 tax bills can be paid in bitcoin and ether up to CHF 1.5 million, remitted to the canton in francs.", "source_url": "https://www.zg.ch/en/steuern-finanzen/steuern/steuerbezug/taxpaymentswithcryptocurrencies", "focus": false}, {"id": "r09", "category": "tax", "status": "active", "scope": "local", "year_start": 2022, "year_end": null, "country_ar": "سويسرا", "country_fr": "Suisse", "country_en": "Switzerland", "jurisdiction_ar": "مدينة لوغانو", "jurisdiction_fr": "Ville de Lugano", "jurisdiction_en": "City of Lugano", "domain_ar": "ضرائب ومخالفات وخدمات بلدية", "domain_fr": "Impôts, amendes et services municipaux", "domain_en": "Taxes, fines and municipal services", "detail_ar": "تقبل البيتكوين وتيثر وعملة «لوغا» المحلية للضرائب ومخالفات المواقف والخدمات العامة.", "detail_fr": "Accepte bitcoin, Tether et le jeton local LVGA pour les impôts, amendes de stationnement et services publics.", "detail_en": "Accepts bitcoin, Tether and the local LVGA token for taxes, parking fines and public services.", "source_url": "https://www.rsm.global/switzerland/de/node/164", "focus": false}, {"id": "r10", "category": "tax", "status": "active", "scope": "local", "year_start": 2022, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "ولاية كولورادو", "jurisdiction_fr": "État du Colorado", "jurisdiction_en": "State of Colorado", "domain_ar": "ضرائب الولاية", "domain_fr": "Impôts de l'État", "domain_en": "State taxes", "detail_ar": "تقبل ضرائب الدخل والمبيعات وغيرها بالعملات المشفرة عبر PayPal مع تحويلها إلى دولارات.", "detail_fr": "Accepte l'impôt sur le revenu, la taxe de vente et d'autres impôts en cryptos via PayPal, convertis en dollars.", "detail_en": "Accepts income, sales and other taxes in crypto via PayPal, converted to dollars.", "source_url": "https://www.kucoin.com/news/flash/latvia-eyes-crypto-tax-payments-in-2027-as-parliament-overhauls-taxation", "focus": true}, {"id": "r11", "category": "tax", "status": "planned", "scope": "local", "year_start": null, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "يوتا ولويزيانا وأوهايو وأريزونا", "jurisdiction_fr": "Utah, Louisiane, Ohio, Arizona", "jurisdiction_en": "Utah, Louisiana, Ohio, Arizona", "domain_ar": "ضرائب ورسوم", "domain_fr": "Impôts et frais", "domain_en": "Taxes and fees", "detail_ar": "ولايات بدأت قبول العملات المشفرة للضرائب أو الرسوم أو قدّمت تشريعات لذلك.", "detail_fr": "États ayant commencé à accepter les cryptos pour impôts ou frais, ou ayant déposé des projets de loi en ce sens.", "detail_en": "States that have begun accepting crypto for taxes or fees, or introduced bills to do so.", "source_url": "https://news.bloombergtax.com/tax-insights-and-commentary/crypto-could-be-viable-tax-payment-method-with-proper-education", "focus": true}, {"id": "r12", "category": "tax", "status": "planned", "scope": "national", "year_start": 2027, "year_end": null, "country_ar": "لاتفيا", "country_fr": "Lettonie", "country_en": "Latvia", "jurisdiction_ar": "لاتفيا", "jurisdiction_fr": "Lettonie", "jurisdiction_en": "Latvia", "domain_ar": "ضرائب شخصية", "domain_fr": "Impôts personnels", "domain_en": "Personal taxes", "detail_ar": "تدرس السماح بدفع الضرائب الشخصية بالعملات المشفرة ابتداءً من 2027، ويتوقف ذلك على الحكومة المقبلة.", "detail_fr": "Envisage d'autoriser le paiement des impôts personnels en cryptos dès 2027, selon la prochaine coalition.", "detail_en": "Considering allowing personal taxes to be paid in crypto from 2027, depending on the next government.", "source_url": "https://forklog.com/en/latvia-considers-allowing-tax-payments-in-cryptocurrency-by-2027/", "focus": false}, {"id": "r13", "category": "tax", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "المغرب", "jurisdiction_fr": "Maroc", "jurisdiction_en": "Morocco", "domain_ar": "ضرائب ورسوم", "domain_fr": "Impôts et frais", "domain_en": "Taxes and fees", "detail_ar": "لا يمكن دفع الضرائب أو الرسوم بالعملات المشفرة، لأن معاملاتها محظورة منذ 2017. ومشروع القانون 42-25 لا يجعلها وسيلة دفع.", "detail_fr": "Impossible de payer impôts ou frais en cryptos, les transactions étant interdites depuis 2017 ; le projet de loi 42-25 n'en fait pas un moyen de paiement.", "detail_en": "Taxes and fees cannot be paid in crypto, since crypto transactions have been banned since 2017; Draft Law 42-25 does not make it a means of payment.", "source_url": "https://telquel.ma/2025/11/26/crypto-assets-a-legal-framework-but-for-whom_1961168", "focus": true}, {"id": "r14", "category": "tax", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "فرنسا", "country_fr": "France", "country_en": "France", "jurisdiction_ar": "فرنسا", "jurisdiction_fr": "France", "jurisdiction_en": "France", "domain_ar": "ضرائب ورسوم", "domain_fr": "Impôts et frais", "domain_en": "Taxes and fees", "detail_ar": "لا توجد آلية رسمية لدفع الضرائب بالعملات المشفرة؛ الدولة تفرض الضريبة على أرباحها فقط (انظر فئة الإطار القانوني والضريبي).", "detail_fr": "Aucun dispositif officiel de paiement des impôts en cryptos ; l'État taxe seulement les plus-values (voir la catégorie Cadre légal et fiscal).", "detail_en": "No official scheme for paying taxes in crypto; the state only taxes crypto gains (see Legal & tax framework).", "source_url": "", "focus": true}, {"id": "r15", "category": "chain", "status": "active", "scope": "national", "year_start": 2012, "year_end": null, "country_ar": "إستونيا", "country_fr": "Estonie", "country_en": "Estonia", "jurisdiction_ar": "إستونيا", "jurisdiction_fr": "Estonie", "jurisdiction_en": "Estonia", "domain_ar": "ضرائب وسجلات تجارية وصحة", "domain_fr": "Fiscalité, registres et santé", "domain_en": "Tax, business registry, health", "detail_ar": "تستخدم بلوكتشين KSI منذ 2012 في أنظمة الضرائب وتسجيل الشركات والسجلات الصحية.", "detail_fr": "Utilise la blockchain KSI depuis 2012 pour la fiscalité, le registre des entreprises et les dossiers de santé.", "detail_en": "Has used KSI blockchain since 2012 in tax, business registration and health records.", "source_url": "https://govinsider.asia/intl-en/article/charted-blockchain-use-in-governments", "focus": false}, {"id": "r16", "category": "chain", "status": "active", "scope": "national", "year_start": 2018, "year_end": null, "country_ar": "الإمارات", "country_fr": "Émirats arabes unis", "country_en": "United Arab Emirates", "jurisdiction_ar": "الإمارات", "jurisdiction_fr": "Émirats arabes unis", "jurisdiction_en": "United Arab Emirates", "domain_ar": "المعاملات الحكومية", "domain_fr": "Transactions publiques", "domain_en": "Government transactions", "detail_ar": "استراتيجية الإمارات للبلوكتشين 2021 لنقل 50% من المعاملات الحكومية إلى البلوكتشين.", "detail_fr": "Stratégie blockchain des Émirats 2021 : 50 % des transactions publiques sur blockchain.", "detail_en": "UAE Blockchain Strategy 2021 to move 50% of government transactions onto blockchain.", "source_url": "https://bsvblockchain.org/?p=25003", "focus": false}, {"id": "r17", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "البرازيل", "country_fr": "Brésil", "country_en": "Brazil", "jurisdiction_ar": "البرازيل", "jurisdiction_fr": "Brésil", "jurisdiction_en": "Brazil", "domain_ar": "سجل دافعي الضرائب", "domain_fr": "Registre des contribuables", "domain_en": "Taxpayer registry", "detail_ar": "نظام bCPF لمصلحة الضرائب الفيدرالية لتبادل بيانات سجل دافعي الضرائب بين مستويات الحكومة.", "detail_fr": "Système bCPF de l'administration fiscale fédérale pour partager le registre des contribuables entre niveaux de gouvernement.", "detail_en": "The federal tax authority's bCPF system shares taxpayer-registry data across levels of government.", "source_url": "https://news.bloomberglaw.com/daily-tax-report-international/how-global-tax-administrations-are-using-blockchain-technology", "focus": false}, {"id": "r18", "category": "chain", "status": "active", "scope": "national", "year_start": 2017, "year_end": null, "country_ar": "جورجيا", "country_fr": "Géorgie", "country_en": "Georgia", "jurisdiction_ar": "جورجيا", "jurisdiction_fr": "Géorgie", "jurisdiction_en": "Georgia", "domain_ar": "سجل الأراضي", "domain_fr": "Cadastre", "domain_en": "Land registry", "detail_ar": "نقلت الوكالة الوطنية للسجل العام سجل الأراضي إلى البلوكتشين.", "detail_fr": "L'agence nationale du registre public a migré le cadastre sur blockchain.", "detail_en": "The National Agency of Public Registry moved the land registry onto blockchain.", "source_url": "https://saisreview.sais.jhu.edu/blockchain-for-governance", "focus": false}, {"id": "r19", "category": "chain", "status": "active", "scope": "national", "year_start": 2023, "year_end": null, "country_ar": "بوتان", "country_fr": "Bhoutan", "country_en": "Bhutan", "jurisdiction_ar": "بوتان", "jurisdiction_fr": "Bhoutan", "jurisdiction_en": "Bhutan", "domain_ar": "الهوية الرقمية الوطنية", "domain_fr": "Identité numérique nationale", "domain_en": "National digital ID", "detail_ar": "نظام الهوية الرقمية الوطنية لنحو 800 ألف مواطن مربوط بشبكة إيثريوم.", "detail_fr": "Le système d'identité numérique d'environ 800 000 citoyens est ancré sur Ethereum.", "detail_en": "The national digital ID system for about 800,000 citizens is anchored on Ethereum.", "source_url": "https://www.theblock.co/post/374480/bhutan-migrates-national-digital-id-system-ethereum", "focus": false}, {"id": "r20", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "السويد", "country_fr": "Suède", "country_en": "Sweden", "jurisdiction_ar": "السويد", "jurisdiction_fr": "Suède", "jurisdiction_en": "Sweden", "domain_ar": "سجل الأراضي", "domain_fr": "Cadastre", "domain_en": "Land registry", "detail_ar": "تستخدم البلوكتشين في السجلات العامة بدءاً بملكية الأراضي.", "detail_fr": "Utilise la blockchain pour les registres publics, à commencer par la propriété foncière.", "detail_en": "Uses blockchain for public registries, starting with land ownership.", "source_url": "https://bbva.com/en/innovation/world-governments-cloud", "focus": false}, {"id": "r21", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "هندوراس", "country_fr": "Honduras", "country_en": "Honduras", "jurisdiction_ar": "هندوراس", "jurisdiction_fr": "Honduras", "jurisdiction_en": "Honduras", "domain_ar": "سجل الأراضي", "domain_fr": "Cadastre", "domain_en": "Land registry", "detail_ar": "تستخدم البلوكتشين في السجلات العامة بدءاً بملكية الأراضي.", "detail_fr": "Utilise la blockchain pour les registres publics, à commencer par la propriété foncière.", "detail_en": "Uses blockchain for public registries, starting with land ownership.", "source_url": "https://bbva.com/en/innovation/world-governments-cloud", "focus": false}, {"id": "r22", "category": "chain", "status": "active", "scope": "local", "year_start": 2017, "year_end": null, "country_ar": "سويسرا", "country_fr": "Suisse", "country_en": "Switzerland", "jurisdiction_ar": "كانتون تسوغ", "jurisdiction_fr": "Canton de Zoug", "jurisdiction_en": "Canton of Zug", "domain_ar": "الهوية الرقمية", "domain_fr": "Identité numérique", "domain_en": "Digital ID", "detail_ar": "أصدرت هويات رقمية للسكان مبنية على إيثريوم منذ نوفمبر 2017.", "detail_fr": "Délivre depuis novembre 2017 des identités numériques basées sur Ethereum.", "detail_en": "Has issued Ethereum-based digital IDs to residents since November 2017.", "source_url": "https://irishtechnews.ie/global-blockchain-adoption-which-countries-are-leading-the-charge/amp/", "focus": false}, {"id": "r23", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "سنغافورة", "country_fr": "Singapour", "country_en": "Singapore", "jurisdiction_ar": "سنغافورة", "jurisdiction_fr": "Singapour", "jurisdiction_en": "Singapore", "domain_ar": "خدمات حكومية", "domain_fr": "Services publics", "domain_en": "Government services", "detail_ar": "من أمثلة التطبيق الحكومي الناجح للبلوكتشين.", "detail_fr": "Cité parmi les exemples réussis de blockchain dans le secteur public.", "detail_en": "Cited among successful examples of government blockchain use.", "source_url": "https://bsvblockchain.org/?p=25003", "focus": false}, {"id": "r24", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "أستراليا", "country_fr": "Australie", "country_en": "Australia", "jurisdiction_ar": "أستراليا", "jurisdiction_fr": "Australie", "jurisdiction_en": "Australia", "domain_ar": "خدمات حكومية", "domain_fr": "Services publics", "domain_en": "Government services", "detail_ar": "من أمثلة التطبيق الحكومي الناجح للبلوكتشين.", "detail_fr": "Cité parmi les exemples réussis de blockchain dans le secteur public.", "detail_en": "Cited among successful examples of government blockchain use.", "source_url": "https://bsvblockchain.org/?p=25003", "focus": false}, {"id": "r25", "category": "chain", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "تشيلي", "country_fr": "Chili", "country_en": "Chile", "jurisdiction_ar": "تشيلي", "jurisdiction_fr": "Chili", "jurisdiction_en": "Chile", "domain_ar": "بيانات الطاقة", "domain_fr": "Données énergétiques", "domain_en": "Energy data", "detail_ar": "تستخدم البلوكتشين لتتبع بيانات الطاقة.", "detail_fr": "Utilise la blockchain pour suivre les données énergétiques.", "detail_en": "Uses blockchain to track energy data.", "source_url": "https://medium.com/vtradetech/more-links-in-the-chain-how-governments-across-the-world-embrace-blockchain-technology-c7c4f87fb407", "focus": false}, {"id": "r26", "category": "chain", "status": "active", "scope": "local", "year_start": null, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "ولاية ديلاوير", "jurisdiction_fr": "État du Delaware", "jurisdiction_en": "State of Delaware", "domain_ar": "سجل الشركات", "domain_fr": "Registre des sociétés", "domain_en": "Business registry", "detail_ar": "منصة لتسجيل الشركات قائمة على البلوكتشين.", "detail_fr": "Plateforme d'enregistrement des sociétés basée sur la blockchain.", "detail_en": "Blockchain-based business registry platform.", "source_url": "https://medium.com/vtradetech/more-links-in-the-chain-how-governments-across-the-world-embrace-blockchain-technology-c7c4f87fb407", "focus": true}, {"id": "r27", "category": "chain", "status": "active", "scope": "local", "year_start": 2026, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "ولاية وايومنغ", "jurisdiction_fr": "État du Wyoming", "jurisdiction_en": "State of Wyoming", "domain_ar": "عملة مستقرة حكومية", "domain_fr": "Stablecoin public", "domain_en": "State stablecoin", "detail_ar": "أول ولاية تصدر عملتها المستقرة (Frontier Stable Token) في يناير 2026، مغطاة بالنقد وسندات الخزانة.", "detail_fr": "Premier État à émettre son propre stablecoin (Frontier Stable Token) en janvier 2026, adossé à des liquidités et bons du Trésor.", "detail_en": "First state to issue its own stablecoin (Frontier Stable Token) in January 2026, backed by cash and Treasuries.", "source_url": "https://pew.org/en/research-and-analysis/articles/2026/03/31/states-weigh-pros-and-cons-of-investing-in-cryptocurrency", "focus": true}, {"id": "r28", "category": "chain", "status": "active", "scope": "national", "year_start": 2019, "year_end": null, "country_ar": "فرنسا", "country_fr": "France", "country_en": "France", "jurisdiction_ar": "الدرك الوطني (C3N)", "jurisdiction_fr": "Gendarmerie nationale (C3N)", "jurisdiction_en": "National Gendarmerie (C3N)", "domain_ar": "نفقات قضائية", "domain_fr": "Frais de justice", "domain_en": "Judicial expenses", "detail_ar": "منذ سبتمبر 2019 يصادق مركز مكافحة الجرائم الرقمية على نفقات التحقيقات ويسجلها بعقد ذكي على بلوكتشين Tezos، وهو من أوائل الاستخدامات الحكومية العملية.", "detail_fr": "Depuis septembre 2019, le C3N valide et inscrit ses frais d'enquête via un smart contract sur la blockchain Tezos, l'un des premiers usages opérationnels publics.", "detail_en": "Since September 2019 the C3N cybercrime unit validates and records investigation expenses via a smart contract on Tezos, one of the first operational government uses.", "source_url": "https://www.clubic.com/pro/actualite-e-business/blockchain/actualite-877634-smart-contract-gendarmerie-nationale-tezos-blockchain-publique-origine-francaise.html", "focus": true}, {"id": "r29", "category": "chain", "status": "active", "scope": "national", "year_start": 2026, "year_end": null, "country_ar": "الاتحاد الأوروبي", "country_fr": "Union européenne", "country_en": "European Union", "jurisdiction_ar": "البنك المركزي الأوروبي (منطقة اليورو، ومنها فرنسا)", "jurisdiction_fr": "BCE (zone euro, dont la France)", "jurisdiction_en": "ECB (euro area, incl. France)", "domain_ar": "تسوية الأصول المرمّزة", "domain_fr": "Règlement d'actifs tokenisés", "domain_en": "Tokenized-asset settlement", "detail_ar": "أطلق البنك المركزي الأوروبي نظام Pontes في 21 سبتمبر 2026 لتسوية عمليات الأصول المرمّزة بنقود البنك المركزي، وهو موجّه للمؤسسات المالية.", "detail_fr": "La BCE a lancé Pontes le 21 septembre 2026 pour régler en monnaie de banque centrale les opérations sur actifs tokenisés, réservé aux institutions.", "detail_en": "The ECB launched Pontes on 21 Sept 2026 to settle tokenized-asset transactions in central bank money, for financial institutions.", "source_url": "https://journalducoin.com/actualites/crypto-france-calendrier-binance-flat-tax-dac8-euro-numerique/", "focus": false}, {"id": "r30", "category": "chain", "status": "planned", "scope": "national", "year_start": 2024, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "الوكالة الوطنية للمحافظة العقارية", "jurisdiction_fr": "ANCFCC", "jurisdiction_en": "ANCFCC (land agency)", "domain_ar": "المعاملات العقارية", "domain_fr": "Transactions foncières", "domain_en": "Land transactions", "detail_ar": "أعلنت في ديسمبر 2024 منصة قائمة على البلوكتشين تجمع البائعين والمشترين والموثقين والمديرية العامة للضرائب في مكان واحد.", "detail_fr": "A annoncé en décembre 2024 une plateforme blockchain réunissant vendeurs, acquéreurs, notaires et la DGI.", "detail_en": "Announced in December 2024 a blockchain platform bringing together sellers, buyers, notaries and the tax directorate (DGI).", "source_url": "https://medias24.com/2024/12/06/conservation-fonciere-bientot-une-nouvelle-plateforme-basee-sur-la-blockchain/", "focus": true}, {"id": "r31", "category": "chain", "status": "planned", "scope": "national", "year_start": 2026, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "إدارة الجمارك والضرائب غير المباشرة", "jurisdiction_fr": "Douane (ADII)", "jurisdiction_en": "Customs (ADII)", "domain_ar": "فواتير الاستيراد", "domain_fr": "Factures d'importation", "domain_en": "Import invoices", "detail_ar": "ضمن إصلاحات 2026، نظام قائم على البلوكتشين لضمان صحة وتتبع الوثائق والفواتير بين الموردين الأجانب ونظام الجمارك.", "detail_fr": "Dans les réformes 2026, un système blockchain pour garantir l'authenticité et la traçabilité des factures entre fournisseurs étrangers et la douane.", "detail_en": "Part of 2026 reforms: a blockchain system to ensure authenticity and traceability of invoices exchanged with foreign suppliers.", "source_url": "https://www.moroccoworldnews.com/2025/12/273440/morocco-customs-reforms-set-2026-shift-toward-digital-oversight-tighter-controls/", "focus": true}, {"id": "r32", "category": "reserve", "status": "active", "scope": "national", "year_start": 2021, "year_end": null, "country_ar": "السلفادور", "country_fr": "Salvador", "country_en": "El Salvador", "jurisdiction_ar": "السلفادور", "jurisdiction_fr": "Salvador", "jurisdiction_en": "El Salvador", "domain_ar": "احتياطي بيتكوين", "domain_fr": "Réserve de bitcoins", "domain_en": "Bitcoin reserve", "detail_ar": "تحتفظ الحكومة المركزية بنحو 7,400 إلى 7,700 بيتكوين (منتصف 2026) رغم إلغاء صفة العملة القانونية.", "detail_fr": "Le gouvernement détient environ 7 400 à 7 700 BTC (mi-2026) malgré la fin du cours légal obligatoire.", "detail_en": "The government holds roughly 7,400–7,700 BTC (mid-2026) despite dropping mandatory legal tender.", "source_url": "https://cryptobriefing.com/el-salvador-five-years-bitcoin-legal-tender/", "focus": false}, {"id": "r33", "category": "reserve", "status": "active", "scope": "national", "year_start": null, "year_end": null, "country_ar": "بوتان", "country_fr": "Bhoutan", "country_en": "Bhutan", "jurisdiction_ar": "بوتان", "jurisdiction_fr": "Bhoutan", "jurisdiction_en": "Bhutan", "domain_ar": "احتياطي من التعدين", "domain_fr": "Réserve issue du minage", "domain_en": "Mining-based reserve", "detail_ar": "تملك بيتكوين من التعدين الحكومي (تراجع رصيدها من نحو 13 ألفاً أواخر 2024) وكمية صغيرة من الإيثر.", "detail_fr": "Détient des bitcoins issus du minage d'État (en baisse depuis ~13 000 fin 2024) et un peu d'ether.", "detail_en": "Holds bitcoin from state mining (down from ~13,000 in late 2024) plus a small amount of ether.", "source_url": "https://decrypt.co/344166/bhutan-national-digital-id-ethereum-early-2026", "focus": false}, {"id": "r34", "category": "reserve", "status": "active", "scope": "national", "year_start": 2025, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "الحكومة الفيدرالية", "jurisdiction_fr": "Gouvernement fédéral", "jurisdiction_en": "Federal government", "domain_ar": "احتياطي بيتكوين استراتيجي", "domain_fr": "Réserve stratégique de bitcoins", "domain_en": "Strategic Bitcoin Reserve", "detail_ar": "أمر تنفيذي في 6 مارس 2025 أنشأ الاحتياطي الاستراتيجي من البيتكوين ومخزوناً للأصول الرقمية، يُموَّلان من الأصول المصادرة.", "detail_fr": "Décret du 6 mars 2025 créant une réserve stratégique de bitcoins et un stock d'actifs numériques, alimentés par des saisies.", "detail_en": "A 6 March 2025 executive order created a Strategic Bitcoin Reserve and Digital Asset Stockpile, funded with forfeited assets.", "source_url": "https://www.whitehouse.gov/fact-sheets/2025/07/fact-sheet-president-donald-j-trump-signs-genius-act-into-law/", "focus": true}, {"id": "r35", "category": "reserve", "status": "active", "scope": "local", "year_start": 2025, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "ولاية تكساس", "jurisdiction_fr": "État du Texas", "jurisdiction_en": "State of Texas", "domain_ar": "احتياطي بيتكوين للولاية", "domain_fr": "Réserve de bitcoins de l'État", "domain_en": "State bitcoin reserve", "detail_ar": "أول ولاية تموّل احتياطياً: قانون SB 21 في يونيو 2025، وأول شراء بنحو 5 ملايين دولار في نوفمبر 2025.", "detail_fr": "Premier État à financer une réserve : loi SB 21 (juin 2025), premier achat d'environ 5 M$ en novembre 2025.", "detail_en": "First state to fund a reserve: SB 21 (June 2025), first ~$5M purchase in November 2025.", "source_url": "https://blockchain.bakermckenzie.com/2025/12/16/texas-becomes-first-state-to-make-bitcoin-reserve-purchase/", "focus": true}, {"id": "r36", "category": "reserve", "status": "planned", "scope": "local", "year_start": 2025, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "نيوهامبشير وأريزونا", "jurisdiction_fr": "New Hampshire, Arizona", "jurisdiction_en": "New Hampshire, Arizona", "domain_ar": "قوانين احتياطي", "domain_fr": "Lois de réserve", "domain_en": "Reserve laws", "detail_ar": "أقرّتا قوانين تسمح باحتياطي من العملات المشفرة، دون عمليات شراء فعلية حتى أواخر 2025.", "detail_fr": "Lois adoptées autorisant une réserve crypto, sans achats effectifs fin 2025.", "detail_en": "Passed laws allowing a crypto reserve, with no actual purchases as of late 2025.", "source_url": "https://blockchain.bakermckenzie.com/2025/12/16/texas-becomes-first-state-to-make-bitcoin-reserve-purchase/", "focus": true}, {"id": "r37", "category": "reserve", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "المغرب", "jurisdiction_fr": "Maroc", "jurisdiction_en": "Morocco", "domain_ar": "احتياطي", "domain_fr": "Réserve", "domain_en": "Reserve", "detail_ar": "لا يوجد احتياطي حكومي من العملات المشفرة؛ بنك المغرب يدرس منذ 2022 إمكانية درهم رقمي سيادي.", "detail_fr": "Aucune réserve crypto publique ; Bank Al-Maghrib étudie depuis 2022 un dirham numérique.", "detail_en": "No government crypto reserve; Bank Al-Maghrib has studied a digital dirham since 2022.", "source_url": "https://telquel.ma/2025/11/26/crypto-assets-a-legal-framework-but-for-whom_1961168", "focus": true}, {"id": "r38", "category": "reserve", "status": "none", "scope": "national", "year_start": null, "year_end": null, "country_ar": "فرنسا", "country_fr": "France", "country_en": "France", "jurisdiction_ar": "فرنسا", "jurisdiction_fr": "France", "jurisdiction_en": "France", "domain_ar": "احتياطي", "domain_fr": "Réserve", "domain_en": "Reserve", "detail_ar": "لا يوجد احتياطي حكومي معلن من العملات المشفرة.", "detail_fr": "Aucune réserve publique de cryptos annoncée.", "detail_en": "No announced government crypto reserve.", "source_url": "", "focus": true}, {"id": "r39", "category": "reg", "status": "planned", "scope": "national", "year_start": 2025, "year_end": null, "country_ar": "المغرب", "country_fr": "Maroc", "country_en": "Morocco", "jurisdiction_ar": "المغرب", "jurisdiction_fr": "Maroc", "jurisdiction_en": "Morocco", "domain_ar": "مشروع قانون 42-25", "domain_fr": "Projet de loi 42-25", "domain_en": "Draft Law 42-25", "detail_ar": "نُشر مشروع القانون 42-25 للاستشارة في 31 أكتوبر 2025، ويعرّف الأصول المشفرة ويجعل الرقابة مشتركة بين الهيئة المغربية لسوق الرساميل وبنك المغرب؛ وما زال قيد المراجعة في 2026.", "detail_fr": "Le projet de loi 42-25 publié en consultation le 31 octobre 2025 définit les cryptoactifs et confie la supervision à l'AMMC et à Bank Al-Maghrib ; toujours en examen en 2026.", "detail_en": "Draft Law 42-25, published for consultation on 31 Oct 2025, defines crypto-assets with joint AMMC/Bank Al-Maghrib supervision; still under review in 2026.", "source_url": "https://www.moroccoworldnews.com/2026/07/330814/bam-confirms-progress-on-crypto-law-to-curb-moroccos-growing-underground-market/", "focus": true}, {"id": "r40", "category": "reg", "status": "active", "scope": "national", "year_start": 2026, "year_end": null, "country_ar": "فرنسا", "country_fr": "France", "country_en": "France", "jurisdiction_ar": "فرنسا", "jurisdiction_fr": "France", "jurisdiction_en": "France", "domain_ar": "MiCA وضريبة 31.4%", "domain_fr": "MiCA et flat tax 31,4 %", "domain_en": "MiCA and 31.4% flat tax", "detail_ar": "منذ 1 يوليو 2026 لا يخدم الفرنسيين إلا مزوّدون مرخّصون وفق MiCA؛ وأرباح العملات المشفرة تخضع لضريبة ثابتة 31.4% منذ 1 يناير 2026 (إعفاء إن لم تتجاوز المبيعات 305 يورو)؛ والتبليغ الآلي للمنصات من يونيو 2027.", "detail_fr": "Depuis le 1er juillet 2026, seuls les prestataires agréés MiCA (CASP) peuvent servir les clients français ; flat tax de 31,4 % sur les plus-values depuis le 1er janvier 2026 (exonération sous 305 € de cessions) ; transmission automatique au fisc dès juin 2027.", "detail_en": "Since 1 July 2026 only MiCA-licensed providers may serve French clients; crypto gains taxed at a 31.4% flat rate since 1 Jan 2026 (exempt under €305 of disposals); automatic platform reporting from June 2027.", "source_url": "https://www.cointribune.com/crypto-en-france-binance-impots-euro-numerique-ce-qui-change-dici-2027/", "focus": true}, {"id": "r41", "category": "reg", "status": "active", "scope": "national", "year_start": 2025, "year_end": null, "country_ar": "الولايات المتحدة", "country_fr": "États-Unis", "country_en": "United States", "jurisdiction_ar": "الولايات المتحدة", "jurisdiction_fr": "États-Unis", "jurisdiction_en": "United States", "domain_ar": "قانون GENIUS", "domain_fr": "Loi GENIUS", "domain_en": "GENIUS Act", "detail_ar": "وُقّع قانون GENIUS في 18 يوليو 2025 كأول إطار فيدرالي للعملات المستقرة، بتغطية احتياطية 100%؛ وما زالت قواعده التنفيذية قيد الإعداد في 2026.", "detail_fr": "La loi GENIUS, signée le 18 juillet 2025, est le premier cadre fédéral des stablecoins (réserves à 100 %) ; règles d'application encore en cours en 2026.", "detail_en": "The GENIUS Act, signed 18 July 2025, is the first federal stablecoin framework (100% reserves); implementing rules still in progress in 2026.", "source_url": "https://www.everycrsreport.com/files/2026-08-20_IN12553_0b329134f6be0cc12f78017358552f4053d52c5e.html", "focus": true}]};var calcs={},draws={},cache={};
+  function data(id){if(DATA[id])return{status:'ok',data:DATA[id]};if(calcs[id]){if(!(id in cache))cache[id]=calcs[id].fn.apply(null,calcs[id].inputs.map(function(i){return data(i).data}));return{status:'ok',data:cache[id]};}return{status:'missing',data:[]};}
+  function run(n){document.querySelectorAll('[data-draw="'+n+'"]').forEach(function(el){draws[n](el)});}
+  window.dash={colors:['#2f6fdf','#d9822b','#1f9d77','#9b59b6','#c0392b'],data:data,calc:function(id,o){calcs[id]=o},
+    draw:function(n,fn){if(fn){draws[n]=fn}else if(draws[n])run(n)},onData:function(fn){fn()},params:function(){return{}},setParams:function(){},resetParams:function(){},setLink:function(){},refresh:function(){}};
+  window.__dashRunAll=function(){Object.keys(draws).forEach(run)};
+  var w=innerWidth;addEventListener('resize',function(){if(innerWidth!==w){w=innerWidth;window.__dashRunAll()}});
+})();</script>
+<script>
+window.BC = {
+  lang: 'ar',
+  cats: ['legal', 'tax', 'reserve', 'chain', 'reg'],
+  sts: ['active', 'planned', 'repealed', 'banned', 'none'],
+  focus: [['Morocco', 'المغرب', 'Maroc', 'Morocco'], ['France', 'فرنسا', 'France', 'France'], ['United States', 'الولايات المتحدة', 'États-Unis', 'United States']],
+  stColor: {active: 'var(--color-ok)', planned: 'var(--color-warn)', repealed: 'var(--cds-chart-muted)', banned: 'var(--color-bad)', none: 'var(--cds-chart-grid)'},
+  f: {cat: '', st: '', cty: '', q: ''},
+  T: {
+    ar: {legal: 'عملة رسمية', tax: 'دفع الضرائب والرسوم', reserve: 'احتياطي حكومي', chain: 'بلوكتشين حكومي', reg: 'الإطار القانوني والضريبي',
+      active: 'سارٍ', planned: 'مخطط', repealed: 'أُلغي', banned: 'محظور', none: 'غير معتمد',
+      allCat: 'كل الفئات', allSt: 'كل الحالات', allCty: 'كل الدول', focus3: 'المغرب وفرنسا وأمريكا', cases: 'حالة', of: 'من', showing: 'يعرض', search: 'ابحث عن دولة أو مجال',
+      source: 'المصدر', noSource: 'لا مصدر رسمي', empty: 'لا توجد حالات تطابق هذا الاختيار.', loading: 'جارٍ التحميل…', fail: 'تعذّر تحميل البيانات.', noYears: 'لا توجد سنوات بدء معروفة.', tl: 'خط زمني لسنوات البدء حسب الفئة'},
+    fr: {legal: 'Cours légal', tax: 'Paiement des impôts et frais', reserve: 'Réserve publique', chain: 'Blockchain publique', reg: 'Cadre légal et fiscal',
+      active: 'En vigueur', planned: 'En projet', repealed: 'Abrogé', banned: 'Interdit', none: 'Non adopté',
+      allCat: 'Toutes catégories', allSt: 'Tous statuts', allCty: 'Tous pays', focus3: 'Maroc, France, États-Unis', cases: 'cas', of: 'sur', showing: 'Affiche', search: 'Chercher un pays ou un domaine',
+      source: 'Source', noSource: 'Pas de source officielle', empty: 'Aucun cas ne correspond.', loading: 'Chargement…', fail: 'Échec du chargement.', noYears: 'Aucune année connue.', tl: 'Chronologie des débuts par catégorie'},
+    en: {legal: 'Legal tender', tax: 'Tax and fee payments', reserve: 'Government reserve', chain: 'Government blockchain', reg: 'Legal and tax framework',
+      active: 'In force', planned: 'Planned', repealed: 'Repealed', banned: 'Banned', none: 'Not adopted',
+      allCat: 'All categories', allSt: 'All statuses', allCty: 'All countries', focus3: 'Morocco, France, US', cases: 'cases', of: 'of', showing: 'Showing', search: 'Search a country or area',
+      source: 'Source', noSource: 'No official source', empty: 'No cases match.', loading: 'Loading…', fail: 'Could not load data.', noYears: 'No known start years.', tl: 'Timeline of start years by category'}
+  },
+  t: (k) => BC.T[BC.lang][k] || k,
+  v: (r, f) => r[f + '_' + BC.lang] || r[f + '_en'] || '',
+  draws: []
+};
+
+dash.calc('kpis', {
+  title: 'Key figures / المؤشرات الرئيسية',
+  description: 'Counts of cases by category and status, and distinct countries.',
+  inputs: ['j'],
+  fn: (cases) => {
+    const n = (cat, st) => cases.filter((r) => r.category === cat && r.status === st).length;
+    const chain = cases.filter((r) => r.category === 'chain' && r.status === 'active');
+    return [{
+      legal_active: n('legal', 'active'), legal_repealed: n('legal', 'repealed'),
+      tax_active: n('tax', 'active'), tax_planned: n('tax', 'planned'),
+      reserve_active: n('reserve', 'active'), reserve_planned: n('reserve', 'planned'),
+      chain_active: chain.length, chain_countries: new Set(chain.map((r) => r.country_en)).size,
+      countries: new Set(cases.map((r) => r.country_en)).size, rows: cases.length
+    }];
+  }
+});
+
+dash.calc('by_cat', {
+  title: 'Cases by category and status',
+  description: 'Number of cases for each category and status.',
+  inputs: ['j'],
+  fn: (cases) => {
+    const out = [];
+    ['legal', 'tax', 'reserve', 'chain', 'reg'].forEach((category) => {
+      ['active', 'planned', 'repealed', 'banned', 'none'].forEach((status) => {
+        out.push({category, status, count: cases.filter((r) => r.category === category && r.status === status).length});
+      });
+    });
+    return out;
+  }
+});
+
+function bcDraw(name, fn) { BC.draws.push(name); dash.draw(name, fn); }
+function bcErr(el, d) {
+  if (d.status === 'loading') { el.classList.add('dash-skeleton'); return true; }
+  el.classList.remove('dash-skeleton');
+  if (d.status === 'error') { const p = document.createElement('p'); p.className = 'err'; p.textContent = BC.t('fail'); el.append(p); return true; }
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return true; }
+  return false;
+}
+function bcTip(el, tip, e, lines) {
+  const box = el.getBoundingClientRect();
+  tip.replaceChildren();
+  lines.forEach((t, i) => { const d = document.createElement('div'); if (i) d.className = 't2'; d.textContent = t; tip.append(d); });
+  tip.hidden = false;
+  const x = Math.min(Math.max(e.clientX - box.left - 100, 0), Math.max(0, box.width - 230));
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY - box.top + 14) + 'px';
+}
+
+['legal_active', 'legal_repealed', 'tax_active', 'tax_planned', 'reserve_active', 'reserve_planned', 'chain_active', 'chain_countries', 'countries', 'rows'].forEach((f) => {
+  dash.draw('n_' + f, (el) => {
+    const k = dash.data('kpis');
+    el.classList.toggle('dash-skeleton', k.status === 'loading');
+    el.textContent = k.status === 'ok' && k.data && k.data[0] ? d3.format(',')(k.data[0][f]) : '—';
+  });
+});
+
+bcDraw('st_legend', (el) => {
+  el.replaceChildren();
+  BC.sts.forEach((s) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = BC.stColor[s]; sp.append(i, document.createTextNode(BC.t(s))); el.append(sp); });
+});
+bcDraw('cat_legend', (el) => {
+  el.replaceChildren();
+  BC.cats.forEach((c, n) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = dash.colors[n % dash.colors.length]; sp.append(i, document.createTextNode(BC.t(c))); el.append(sp); });
+});
+
+bcDraw('matrix', (tb) => {
+  const d = dash.data('j');
+  tb.replaceChildren();
+  const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.textContent = t; tr.append(td); tb.append(tr); };
+  if (d.status === 'loading') { msg(BC.t('loading')); return; }
+  if (d.status !== 'ok') { msg(BC.t('fail')); return; }
+  const li = {ar: 1, fr: 2, en: 3}[BC.lang];
+  const hr = document.createElement('tr'); hr.append(document.createElement('th'));
+  BC.focus.forEach((c) => { const th = document.createElement('th'); th.className = 'cty'; th.textContent = c[li]; hr.append(th); });
+  tb.append(hr);
+  BC.cats.forEach((cat) => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.textContent = BC.t(cat); tr.append(th);
+    BC.focus.forEach((c) => {
+      const td = document.createElement('td'); const box = document.createElement('div'); box.className = 'cell';
+      const rs = d.data.filter((r) => r.category === cat && (r.country_en === c[0] || (c[0] === 'France' && r.country_en === 'European Union')));
+      if (!rs.length) { const p = document.createElement('span'); p.className = 'pill p-none'; p.textContent = BC.t('none'); box.append(p); }
+      rs.forEach((r) => {
+        const it = document.createElement('div');
+        const p = document.createElement('span'); p.className = 'pill p-' + r.status; p.textContent = BC.t(r.status) + (r.year_start ? ' · ' + r.year_start : '');
+        it.append(p);
+        const s = document.createElement('small');
+        const who = BC.v(r, 'jurisdiction'); const ctry = BC.v(r, 'country');
+        s.textContent = (who !== ctry ? who + ' — ' : '') + BC.v(r, 'domain');
+        it.append(s); box.append(it);
+      });
+      td.append(box); tr.append(td);
+    });
+    tb.append(tr);
+  });
+});
+
+bcDraw('bars', (el) => {
+  const d = dash.data('by_cat');
+  el.replaceChildren();
+  if (bcErr(el, d)) return;
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+  BC.cats.forEach((cat) => {
+    const segs = d.data.filter((r) => r.category === cat);
+    const total = d3.sum(segs, (r) => r.count);
+    const row = document.createElement('div'); row.className = 'barrow';
+    const lab = document.createElement('div'); lab.className = 'barlab';
+    const a = document.createElement('span'); a.textContent = BC.t(cat);
+    const b = document.createElement('span'); b.textContent = total + ' ' + BC.t('cases');
+    lab.append(a, b);
+    const bar = document.createElement('div'); bar.className = 'bar';
+    BC.sts.forEach((st) => {
+      const r = segs.find((x) => x.status === st);
+      if (!r || !r.count) return;
+      const s = document.createElement('div'); s.className = 'seg';
+      s.style.flex = r.count + ' 0 0'; s.style.background = BC.stColor[st];
+      if (st === 'none') s.style.color = 'var(--color-fg-muted)';
+      s.textContent = r.count;
+      s.addEventListener('pointermove', (e) => bcTip(el, tip, e, [BC.t(cat) + ' · ' + BC.t(st), r.count + ' ' + BC.t('of') + ' ' + total]));
+      s.addEventListener('pointerleave', () => { tip.hidden = true; });
+      bar.append(s);
+    });
+    row.append(lab, bar); el.append(row);
+  });
+  el.append(tip);
+});
+
+bcDraw('tl', (el) => {
+  const d = dash.data('j');
+  el.replaceChildren();
+  if (bcErr(el, d)) return;
+  const rows = d.data.filter((r) => r.year_start != null && r.year_start !== '').map((r) => Object.assign({}, r, {y: +r.year_start}));
+  if (!rows.length) { el.textContent = BC.t('noYears'); return; }
+  const W = el.clientWidth || 360, rowH = 50, top = 8, bottom = 28, left = 16, right = 22;
+  const H = top + bottom + rowH * BC.cats.length;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', BC.t('tl')).style('direction', 'ltr').style('display', 'block');
+  const ext = d3.extent(rows, (r) => r.y);
+  const x = d3.scaleLinear().domain([ext[0] - 1, ext[1] + 1]).range([left, W - right]);
+  const yb = d3.scaleBand().domain(BC.cats).range([top, H - bottom]);
+  svg.append('g').selectAll('line').data(BC.cats).join('line').attr('x1', left).attr('x2', W - right)
+    .attr('y1', (c) => yb(c) + rowH / 2).attr('y2', (c) => yb(c) + rowH / 2).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + (H - bottom) + ')')
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.min(8, Math.floor((W - left - right) / 60)))).tickFormat(d3.format('d')));
+  const seen = {};
+  rows.forEach((r) => { const k = r.category + '|' + r.y; r.k = seen[k] = (seen[k] || 0) + 1; });
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.append(tip);
+  svg.append('g').selectAll('circle').data(rows).join('circle')
+    .attr('cx', (r) => x(r.y)).attr('cy', (r) => yb(r.category) + rowH / 2 + (r.k % 2 ? -1 : 1) * Math.floor(r.k / 2) * 10).attr('r', 6)
+    .style('fill', (r) => dash.colors[BC.cats.indexOf(r.category) % dash.colors.length])
+    .style('stroke', 'var(--color-bg)').style('stroke-width', 1.5)
+    .style('opacity', (r) => (r.status === 'active' ? 1 : 0.45))
+    .on('pointermove', (e, r) => bcTip(el, tip, e, [BC.v(r, 'jurisdiction') + (BC.v(r, 'jurisdiction') !== BC.v(r, 'country') ? ' (' + BC.v(r, 'country') + ')' : ''), BC.t(r.category) + ' · ' + BC.t(r.status) + ' · ' + r.y + (r.year_end ? '–' + r.year_end : '')]))
+    .on('pointerleave', () => { tip.hidden = true; });
+});
+
+function bcSelect(name, key, opts) {
+  bcDraw(name, (sel) => {
+    sel.replaceChildren(...opts().map(([v, t]) => new Option(t, v)));
+    sel.value = BC.f[key];
+    sel.onchange = () => { BC.f[key] = sel.value; dash.draw('rows'); dash.draw('count'); };
+  });
+}
+bcSelect('f_cat', 'cat', () => [['', BC.t('allCat')]].concat(BC.cats.map((c) => [c, BC.t(c)])));
+bcSelect('f_st', 'st', () => [['', BC.t('allSt')]].concat(BC.sts.map((s) => [s, BC.t(s)])));
+bcSelect('f_cty', 'cty', () => [['', BC.t('allCty')], ['focus', BC.t('focus3')]].concat(BC.focus.map((c) => [c[0], c[{ar: 1, fr: 2, en: 3}[BC.lang]]])));
+
+function bcFiltered() {
+  const d = dash.data('j');
+  if (d.status !== 'ok') return null;
+  const q = BC.f.q.trim().toLowerCase();
+  return {all: d.data, rows: d.data.filter((r) =>
+    (!BC.f.cat || r.category === BC.f.cat) && (!BC.f.st || r.status === BC.f.st) &&
+    (!BC.f.cty || (BC.f.cty === 'focus' ? r.focus === true || r.focus === 'true' : r.country_en === BC.f.cty)) &&
+    (!q || ['country', 'jurisdiction', 'domain', 'detail'].some((f) => ['ar', 'fr', 'en'].some((l) => String(r[f + '_' + l] || '').toLowerCase().includes(q)))))};
+}
+
+bcDraw('count', (el) => {
+  const f = bcFiltered();
+  el.textContent = f ? BC.t('showing') + ' ' + f.rows.length + ' ' + BC.t('of') + ' ' + f.all.length : '';
+});
+
+bcDraw('rows', (tb) => {
+  const d = dash.data('j');
+  tb.replaceChildren();
+  const msg = (t, cls) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 9; td.textContent = t; if (cls) td.className = cls; tr.append(td); tb.append(tr); };
+  if (d.status === 'loading') { msg(BC.t('loading')); return; }
+  if (d.status === 'error') { msg(BC.t('fail'), 'err'); return; }
+  const f = bcFiltered();
+  if (!f) { msg('—'); return; }
+  if (!f.rows.length) { msg(BC.t('empty')); return; }
+  f.rows.forEach((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = r.id;
+    const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt == null ? '' : txt; if (cls) c.className = cls; tr.append(c); return c; };
+    td(BC.v(r, 'jurisdiction')); td(BC.v(r, 'country')); td(BC.t(r.category));
+    const sc = td(''); const p = document.createElement('span'); p.className = 'pill p-' + r.status; p.textContent = BC.t(r.status); sc.append(p);
+    td(r.year_start, 'num'); td(r.year_end, 'num'); td(BC.v(r, 'domain')); td(BC.v(r, 'detail'), 'det');
+    const lc = td(''); const u = String(r.source_url || '');
+    if (u.indexOf('https://') === 0 || u.indexOf('http://') === 0) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = BC.t('source'); lc.append(a); }
+    else lc.textContent = BC.t('noSource');
+    tb.append(tr);
+  });
+});
+
+function bcSetLang(l) {
+  BC.lang = l;
+  document.querySelectorAll('#bc-root').forEach((root) => { root.classList.remove('l-ar', 'l-fr', 'l-en'); root.classList.add('l-' + l); });
+  document.querySelectorAll('#bc-root .langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  try { localStorage.setItem('bc-lang', l); } catch (e) {}
+  BC.draws.forEach((n) => dash.draw(n));
+}
+document.querySelectorAll('#bc-root .langs button').forEach((b) => b.addEventListener('click', () => bcSetLang(b.dataset.lang)));
+document.querySelectorAll('#f-q').forEach((s) => s.addEventListener('input', () => { BC.f.q = s.value; dash.draw('rows'); dash.draw('count'); }));
+(function () { let l = 'ar'; try { l = localStorage.getItem('bc-lang') || 'ar'; } catch (e) {} if (!BC.T[l]) l = 'ar'; BC.lang = l; document.querySelectorAll('#bc-root').forEach((root) => { root.classList.remove('l-ar', 'l-fr', 'l-en'); root.classList.add('l-' + l); }); document.querySelectorAll('#bc-root .langs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); })();
+
+window.__dashRunAll();</script>
+</body></html>
